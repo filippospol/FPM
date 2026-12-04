@@ -283,7 +283,8 @@ it.
 adjusted for opponent. The box score lists who was dressed, so missed games are known exactly. The
 same idea applies to pairs: how two players do together, apart, and with neither. Reading:
 [WOWYR, an impact stat available across NBA history](https://hoopslab.rotowire.com/post/151121512171/wowyr-an-impact-stat-available-across-nba);
-[databallr WOWY](https://databallr.com/wnba/wowy).
+[databallr WOWY](https://databallr.com/wnba/wowy);
+[IMPACT, a pure on/off metric with no box score](https://impactnba.com/), regularized WOWY on lineup data, split-half tuned.
 
 **Pairs and synergy.** Two-man combinations whose on-court results beat the sum of their FPMs, and
 those that fall short. A lineup term is the natural next step for the model itself, since EuroLeague
