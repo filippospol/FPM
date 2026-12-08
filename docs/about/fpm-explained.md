@@ -97,6 +97,14 @@ strong, stable setups that feed their strengths, a shooter getting clean looks, 
 rim, and some of that team context lands in their number. A high FPM is best read as impact in a
 situation, not a context-free skill score.
 
+## The numbers underneath
+
+All of this rides on one modelled number. If you'd rather see the material it is built from, the
+[Stats page](../stats/) lays it out for the three most recent seasons: every player's box line and
+shooting, each team's ratings, four factors and shot-zone mix on both ends, and the five-man lineups
+with their net ratings. You can hold any of it to a date range or the last few games, and read the
+player numbers as totals, per game, per 36 minutes or per 100 possessions.
+
 ## Bottom line
 
 Put it all together and FPM is really one number trying to be honest about two things at once: what a
