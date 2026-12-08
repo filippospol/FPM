@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="../assets/site.css">
-<meta name="description" content="EuroLeague player, team and lineup stats for the last three seasons, with date and last-N-games filters. Totals, per game, per 36 and per 100.">
+<meta name="description" content="EuroLeague player, team and lineup stats for the last three seasons, with date and last-N-games filters. Totals, per game, per 36 and per 75.">
 <style>
 /* Page-specific styles. Tokens, masthead, nav, intro and footer live in ../assets/site.css. */
 
@@ -57,7 +57,7 @@ thead th{position:sticky;top:0;z-index:20;background:var(--bg);text-align:right;
   font:500 9.5px/1 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
   padding:0 7px 10px;border-bottom:1px solid var(--line)}
 thead th.l{text-align:left}
-thead th.grp{text-align:center;color:var(--faint);font-size:9px;padding-bottom:4px;cursor:default}
+thead th.grp{text-align:center;color:var(--faint);font-size:9px;padding-bottom:13px;cursor:default}  /* room under the group spanner */
 thead th.grp:hover{color:var(--faint)}
 thead th:hover{color:var(--text)}
 thead th.on{color:var(--text)}
@@ -78,6 +78,17 @@ td.rt{width:58px;padding:4px 6px}
 .sec{color:var(--faint)}                                   /* a muted secondary figure, e.g. attempts */
 .empty{display:none;padding:44px 4px;color:var(--muted);font-size:13px}
 .z-f{color:var(--text)} .z-p{color:var(--muted)}            /* zone: frequency bold, pct muted */
+
+/* frozen identity columns on the wide tables: rank + the team (or player) name stay put while the
+   stat columns scroll under them. The first column is pinned to the edge, the second sits beside it. */
+table.freeze thead tr:first-child th:nth-child(1),
+table.freeze tbody td:nth-child(1){position:sticky;left:0;width:38px;min-width:38px;background:var(--bg);z-index:15}
+table.freeze thead tr:first-child th:nth-child(2),
+table.freeze tbody td:nth-child(2){position:sticky;left:38px;background:var(--bg);z-index:15;border-right:1px solid var(--line)}
+table.freeze thead tr:first-child th:nth-child(1),
+table.freeze thead tr:first-child th:nth-child(2){z-index:31}   /* the pinned header corner sits above all */
+table.freeze tbody tr:hover td:nth-child(1),
+table.freeze tbody tr:hover td:nth-child(2){background:var(--hover)}
 
 @media(max-width:620px){
   .tab{padding:11px 10px;letter-spacing:.1em}
@@ -111,7 +122,7 @@ td.rt{width:58px;padding:4px 6px}
 
   <p class="lede">Player, team and lineup stats, counted straight off the box scores, the stints and
     the shot feed &mdash; nothing here is modelled. Narrow it to any date range or the last few games,
-    and read it as totals, per game, per 36 minutes or per 100 possessions.</p>
+    and read it as totals, per game, per 36 minutes or per 75 possessions.</p>
   <div class="rule"></div>
 
   <div class="tabs" role="tablist">
@@ -135,7 +146,7 @@ td.rt{width:58px;padding:4px 6px}
         <button data-m="tot" class="on">Total</button>
         <button data-m="pg">Per game</button>
         <button data-m="p36">Per 36</button>
-        <button data-m="p100">Per 100</button>
+        <button data-m="p75">Per 75</button>
       </div></div>
       <div class="fld" id="minwrap"><label for="minv" id="minlab">Min minutes</label><input id="minv" type="number" min="0" step="10" value="0"></div>
       <div class="fld"><label for="q">Find</label><input id="q" type="search" placeholder="Player, team or code"></div>
@@ -234,8 +245,11 @@ function playerRows(){
 function scale(v,t){var m=state.mode;
   if(m==="pg")return v/t.gp;
   if(m==="p36")return t.sec>0?v*2160/t.sec:0;      /* 36 min = 2160 s */
-  if(m==="p100")return t.poss>0?v*100/t.poss:0;
+  if(m==="p75")return t.poss>0?v*75/t.poss:0;       /* per 75 possessions (roughly a EuroLeague game's worth) */
   return v;}
+/* counting-stat value: whole numbers in Total mode, one decimal in the rate modes */
+function cv(x){return state.mode==="tot"?String(Math.round(x)):r1(x);}
+function sv(x){if(state.mode==="tot"){var r=Math.round(x);return (r>=0?'+':'')+r;}return (x>=0?'+':'')+(+x).toFixed(1);}
 var PCOLS=[
  {k:"name",t:"Player",l:1},{k:"team",t:"Team",l:1},{k:"gp",t:"GP"},{k:"min",t:"Min"},
  {k:"pts",t:"Pts"},{k:"fgm",t:"FGM"},{k:"fga",t:"FGA"},{k:"fgp",t:"FG%"},
@@ -250,25 +264,25 @@ function pcell(t,k){
   switch(k){
     case"gp":return{v:t.gp,s:t.gp};
     case"min":return{v:state.mode==="tot"?int(t.sec/60):r1(t.sec/60/t.gp),s:t.sec};
-    case"pts":return{v:r1(scale(t.pts,t)),s:scale(t.pts,t)};
-    case"fgm":return{v:r1(scale(fgm,t)),s:scale(fgm,t)};
-    case"fga":return{v:r1(scale(fga,t)),s:scale(fga,t)};
+    case"pts":return{v:cv(scale(t.pts,t)),s:scale(t.pts,t)};
+    case"fgm":return{v:cv(scale(fgm,t)),s:scale(fgm,t)};
+    case"fga":return{v:cv(scale(fga,t)),s:scale(fga,t)};
     case"fgp":return{v:pct(fgm,fga),s:fga>0?fgm/fga:-1};
-    case"fg3m":return{v:r1(scale(t.fg3m,t)),s:scale(t.fg3m,t)};
-    case"fg3a":return{v:r1(scale(t.fg3a,t)),s:scale(t.fg3a,t)};
+    case"fg3m":return{v:cv(scale(t.fg3m,t)),s:scale(t.fg3m,t)};
+    case"fg3a":return{v:cv(scale(t.fg3a,t)),s:scale(t.fg3a,t)};
     case"p3p":return{v:pct(t.fg3m,t.fg3a),s:t.fg3a>0?t.fg3m/t.fg3a:-1};
-    case"ftm":return{v:r1(scale(t.ftm,t)),s:scale(t.ftm,t)};
-    case"fta":return{v:r1(scale(t.fta,t)),s:scale(t.fta,t)};
+    case"ftm":return{v:cv(scale(t.ftm,t)),s:scale(t.ftm,t)};
+    case"fta":return{v:cv(scale(t.fta,t)),s:scale(t.fta,t)};
     case"ftp":return{v:pct(t.ftm,t.fta),s:t.fta>0?t.ftm/t.fta:-1};
-    case"orb":return{v:r1(scale(t.orb,t)),s:scale(t.orb,t)};
-    case"drb":return{v:r1(scale(t.drb,t)),s:scale(t.drb,t)};
-    case"reb":return{v:r1(scale(reb,t)),s:scale(reb,t)};
-    case"ast":return{v:r1(scale(t.ast,t)),s:scale(t.ast,t)};
-    case"stl":return{v:r1(scale(t.stl,t)),s:scale(t.stl,t)};
-    case"blk":return{v:r1(scale(t.blk,t)),s:scale(t.blk,t)};
-    case"tov":return{v:r1(scale(t.tov,t)),s:scale(t.tov,t)};
-    case"pf":return{v:r1(scale(t.pf,t)),s:scale(t.pf,t)};
-    case"pm":return{v:od(scale(t.pm,t)),s:scale(t.pm,t)};
+    case"orb":return{v:cv(scale(t.orb,t)),s:scale(t.orb,t)};
+    case"drb":return{v:cv(scale(t.drb,t)),s:scale(t.drb,t)};
+    case"reb":return{v:cv(scale(reb,t)),s:scale(reb,t)};
+    case"ast":return{v:cv(scale(t.ast,t)),s:scale(t.ast,t)};
+    case"stl":return{v:cv(scale(t.stl,t)),s:scale(t.stl,t)};
+    case"blk":return{v:cv(scale(t.blk,t)),s:scale(t.blk,t)};
+    case"tov":return{v:cv(scale(t.tov,t)),s:scale(t.tov,t)};
+    case"pf":return{v:cv(scale(t.pf,t)),s:scale(t.pf,t)};
+    case"pm":{var p=scale(t.pm,t),c=p>0?'up':(p<0?'dn':'');return{v:'<span class="'+c+'">'+sv(p)+'</span>',s:p};}
     case"ts":{var ts=2*(fga+0.44*t.fta);return{v:pct(t.pts,ts),s:ts>0?t.pts/ts:-1};}
     case"efg":return{v:pct(fgm+0.5*t.fg3m,fga),s:fga>0?(fgm+0.5*t.fg3m)/fga:-1};
   }
@@ -420,15 +434,25 @@ function renderLineups(){
 
 /* ---------- shared table chrome ---------- */
 function head(cols,tab,grp){
-  var h='';
-  if(grp){h+='<tr>';grp.forEach(function(g){h+='<th class="grp" colspan="'+(g.n+(g===grp[0]?1:0))+'">'+g.t+'</th>';});h+='</tr>';}
-  h+='<tr>'+(grp?'<th class="grp"></th>':'<th class="l rank"></th>');
-  /* (the rank column header is the empty first cell) */
   var kk=state.k[tab],dir=state.dir[tab];
-  for(var c=0;c<cols.length;c++){var col=cols[c];
-    h+='<th class="'+(col.l?'l ':'')+(col.k===kk?'on':'')+'" data-k="'+col.k+'">'+col.t+
-       (col.k===kk?'<span class="ar">'+(dir===-1?'▼':'▲')+'</span>':'')+'</th>';}
-  h+='</tr>';
+  function th(col,extra){return '<th class="'+(col.l?'l ':'')+(col.k===kk?'on':'')+'"'+(extra||'')+' data-k="'+col.k+'">'+
+    col.t+(col.k===kk?'<span class="ar">'+(dir===-1?'▼':'▲')+'</span>':'')+'</th>';}
+  var h='';
+  if(grp){
+    /* the leading context columns (first group: team, GP, W-L) span both header rows, so the group
+       spanners sit only over the stat blocks and the team column can be frozen as one cell */
+    var ctx=grp[0].n;
+    h='<tr><th class="l rank" rowspan="2"></th>';
+    for(var i=0;i<ctx;i++)h+=th(cols[i],' rowspan="2"');
+    grp.slice(1).forEach(function(g){h+='<th class="grp" colspan="'+g.n+'">'+g.t+'</th>';});
+    h+='</tr><tr>';
+    for(var c=ctx;c<cols.length;c++)h+=th(cols[c]);
+    h+='</tr>';
+  }else{
+    h='<tr><th class="l rank"></th>';
+    for(var c2=0;c2<cols.length;c2++)h+=th(cols[c2]);
+    h+='</tr>';
+  }
   $('head').innerHTML=h;
   var ths=$('head').querySelectorAll('th[data-k]');
   for(var i=0;i<ths.length;i++)ths[i].addEventListener('click',function(){
@@ -456,6 +480,7 @@ function render(){
   $('minwrap').style.display=TAB==="team"?'none':'';
   $('minlab').textContent=TAB==="lineup"?'Min poss':'Min minutes';
   $('win').textContent='Showing: '+winLabel();
+  $('tbl').classList.toggle('freeze',TAB!=="lineup");   /* pin the identity column on the wide tables */
   if(TAB==="player")renderPlayers();
   else if(TAB==="team")renderTeams();
   else renderLineups();
