@@ -78,6 +78,8 @@ td.rt{width:58px;padding:4px 6px}
 .sec{color:var(--faint)}                                   /* a muted secondary figure, e.g. attempts */
 .empty{display:none;padding:44px 4px;color:var(--muted);font-size:13px}
 .z-f{color:var(--text)} .z-p{color:var(--muted)}            /* zone: frequency bold, pct muted */
+td .zf{display:block;color:var(--text)}                     /* player zone cell: freq headline */
+td .zs{display:block;color:var(--faint);font-size:10px;margin-top:1px}   /* attempts / FG% beneath */
 
 /* frozen identity columns on the wide tables: rank + the team (or player) name stay put while the
    stat columns scroll under them. The first column is pinned to the edge, the second sits beside it. */
@@ -340,8 +342,9 @@ function pcell(t,k){
   }
   /* player shot zones (offence): frequency = share of his shots there, FG% = make rate */
   var PZ={zrim:[0],zsm:[2],zlm:[4],zatb:[6],zcor:[8],zr:[0],zm:[2,4],z3:[6,8]}[k];
-  if(PZ){var zz=zfreq(t.pz,PZ); if(!isFinite(zz.freq)) return{v:'–',s:-1};
-    return{v:'<span class="z-f">'+r1(zz.freq)+'%</span> <span class="z-p">'+r1(zz.fg)+'</span>',s:zz.freq};}
+  if(PZ){var zz=zfreq(t.pz,PZ); if(!isFinite(zz.freq)) return{v:'–',s:-1};   /* Option A: freq headline, attempts / FG% beneath */
+    var fgs=isFinite(zz.fg)?Math.round(zz.fg)+'%':'–';
+    return{v:'<span class="zf">'+Math.round(zz.freq)+'%</span><span class="zs">'+zz.att+' att / '+fgs+'</span>',s:zz.freq};}
   return{v:"",s:0};
 }
 function renderPlayers(){
@@ -644,7 +647,9 @@ function render(){
   if(rv)$('ratehint').innerHTML=rateExplainer();
   var zv=state.view[TAB]==="zone";                        /* the shot-zone explainer (team or player) */
   $('zonehint').style.display=zv?'':'none';
-  if(zv)$('zonehint').innerHTML='Each zone shows two numbers. The <strong>bold figure with the %</strong> is the <strong>frequency</strong> (the share of shots taken from that zone). The <strong>muted figure beside it</strong> is the <strong>FG%</strong> made there. Columns sort by frequency. These are whole-game, so the FG% ties to the Per-game shooting.';
+  if(zv)$('zonehint').innerHTML=(TAB==="player")
+    ? 'Each zone shows the <strong>frequency</strong> on top (the share of his shots taken from that zone), with the <strong>attempts</strong> and <strong>FG%</strong> beneath. Columns sort by frequency. Whole-game, so the FG% ties to his Per-game shooting.'
+    : 'Each zone shows two numbers. The <strong>bold figure with the %</strong> is the <strong>frequency</strong> (the share of shots taken from that zone). The <strong>muted figure beside it</strong> is the <strong>FG%</strong> made there. Columns sort by frequency. Whole-game, so the FG% ties to the Per-game shooting.';
   $('viewwrap').style.display=VIEWS[TAB].length>1?'':'none';
   $('zonewrap').style.display=zv?'':'none';
   $('minwrap').style.display=TAB==="team"?'none':'';
