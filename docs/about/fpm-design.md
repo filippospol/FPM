@@ -106,12 +106,14 @@ One rule settles where the cut applies across the rest of the site: a number tha
 someone played strips garbage time, and a number that counts *what* someone did keeps the whole game.
 
 Garbage time is removed from the efficiency numbers: the team and lineup ratings (offensive, defensive
-and net), pace, the four factors on both ends, and the team shot-zone splits. These all read off the
-non-blowout possessions, so a decided-game stretch cannot flatter a rating.
+and net), pace, and the four factors on both ends. These all read off the non-blowout possessions, so a
+decided-game stretch cannot flatter a rating.
 
 It is kept in the descriptive numbers: the player box lines, everything scaled from them (per game, per
-36 minutes, per 50 possessions), and both the player and team rate stats (usage, true shooting, the
-rebounding, assist, steal, block and turnover shares). These are counted over the full game.
+36 minutes, per 50 possessions), both the player and team rate stats (usage, true shooting, the
+rebounding, assist, steal, block and turnover shares), and the shot-zone splits, whose frequencies are a
+shot distribution and whose FG% is meant to equal the per-game shooting. These are counted over the full
+game.
 
 The reason is that a rate's top and bottom have to come from the same possessions. The box lines are the
 official, whole-game ones, so the team and opponent totals they are divided by are whole-game too;

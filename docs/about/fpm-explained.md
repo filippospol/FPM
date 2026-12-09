@@ -106,9 +106,9 @@ with their net ratings. You can hold any of it to a date range or the last few g
 player numbers as totals, per game, per 36 minutes or per 50 possessions — about one EuroLeague
 starter's game, the local cousin of the NBA's per-75 — or as tempo-free rate stats (usage, true
 shooting, the rebounding, assist, steal, block and turnover shares). The efficiency numbers there — the
-team and lineup ratings, pace, the four factors and the shot-zone splits — strip garbage time; the box
-lines, the per-game/36/50 figures and the rate stats keep the whole game, so they stay tied to the
-official box score. The [method notes](../about/) say exactly which is which and why.
+team and lineup ratings, pace and the four factors — strip garbage time; the box lines, the
+per-game/36/50 figures, the rate stats and the shot-zone splits keep the whole game, so they stay tied
+to the official box score. The [method notes](../about/) say exactly which is which and why.
 
 ## Bottom line
 
