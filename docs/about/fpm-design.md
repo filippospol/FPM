@@ -102,6 +102,26 @@ thresholds goes on to win at least 98.6% of the time, so the cut is safe without
 itself is gentler: rather than delete blowout possessions it down-weights them, since a regression would
 sooner keep thin data than throw it away.
 
+One rule settles where the cut applies across the rest of the site: a number that judges how *well*
+someone played strips garbage time, and a number that counts *what* someone did keeps the whole game.
+
+Garbage time is removed from the efficiency numbers: the team and lineup ratings (offensive, defensive
+and net), pace, the four factors on both ends, and the team shot-zone splits. These all read off the
+non-blowout possessions, so a decided-game stretch cannot flatter a rating.
+
+It is kept in the descriptive numbers: the player box lines, everything scaled from them (per game, per
+36 minutes, per 50 possessions), and both the player and team rate stats (usage, true shooting, the
+rebounding, assist, steal, block and turnover shares). These are counted over the full game.
+
+The reason is that a rate's top and bottom have to come from the same possessions. The box lines are the
+official, whole-game ones, so the team and opponent totals they are divided by are whole-game too;
+trimming only the denominator would quietly inflate every rate, and stripping a descriptive count would
+break the tie to the official box score sitting beside it. One visible consequence: a team's offensive
+rebounding appears as a garbage-stripped ORB% in the four factors and as a whole-game TRB% in the rate
+stats — the same skill on two different bases, efficiency versus description. Garbage time is only a few
+percent of possessions, so what it distorts is quality, not volume, which is exactly the line the rule
+draws.
+
 ## Bibliography
 
 Grouped by family, with a brief note on each. Links were valid at compile time. Most entries here

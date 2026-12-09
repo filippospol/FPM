@@ -103,7 +103,12 @@ All of this rides on one modelled number. If you'd rather see the material it is
 [Stats page](../stats/) lays it out for the three most recent seasons: every player's box line and
 shooting, each team's ratings, four factors and shot-zone mix on both ends, and the five-man lineups
 with their net ratings. You can hold any of it to a date range or the last few games, and read the
-player numbers as totals, per game, per 36 minutes or per 75 possessions.
+player numbers as totals, per game, per 36 minutes or per 50 possessions — about one EuroLeague
+starter's game, the local cousin of the NBA's per-75 — or as tempo-free rate stats (usage, true
+shooting, the rebounding, assist, steal, block and turnover shares). The efficiency numbers there — the
+team and lineup ratings, pace, the four factors and the shot-zone splits — strip garbage time; the box
+lines, the per-game/36/50 figures and the rate stats keep the whole game, so they stay tied to the
+official box score. The [method notes](../about/) say exactly which is which and why.
 
 ## Bottom line
 
