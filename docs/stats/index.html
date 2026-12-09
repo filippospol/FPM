@@ -158,6 +158,7 @@ table.freeze tbody tr:hover td:nth-child(2){background:var(--hover)}
     </div>
     <p class="hint" id="perhint" style="margin:14px 0 0">Per 50 = per 50 possessions the player was on the floor for. A EuroLeague starter plays about 50 of them a game (40 minutes at this pace), so Per 50 reads like a per-game line without rewarding a faster team or heavier minutes — the EuroLeague cousin of the NBA's per-75.</p>
     <p class="hint" id="ratehint" style="margin:14px 0 0;line-height:1.55"></p>
+    <p class="hint" id="zonehint" style="margin:14px 0 0;line-height:1.55"></p>
   </div>
 
   <div class="meta">
@@ -175,10 +176,10 @@ table.freeze tbody tr:hover td:nth-child(2){background:var(--hover)}
     coordinates on the EuroLeague court (rim / mid / three, expandable to short mid, long mid,
     above-the-break and corner threes).
     <br><br>Garbage time (a lead of 18+ with 6 minutes or fewer left) is <strong>removed from the
-    efficiency numbers</strong> &mdash; team and lineup ratings, pace, the four factors and the shot
-    zones &mdash; and <strong>kept in the descriptive numbers</strong> &mdash; the box lines, the
-    totals / per&nbsp;game / per&nbsp;36 / per&nbsp;50 figures and the rate stats, which stay tied to
-    the official box score. <a href="../about/">Why.</a>
+    efficiency numbers</strong> &mdash; team and lineup ratings, pace and the four factors &mdash;
+    and <strong>kept in the descriptive numbers</strong> &mdash; the box lines, the totals /
+    per&nbsp;game / per&nbsp;36 / per&nbsp;50 figures, the rate stats and the shot zones, which stay
+    tied to the official box score. <a href="../about/">Why.</a>
     <div class="by">Feedback: <a href="mailto:polyzos.filippos@gmail.com">polyzos.filippos@gmail.com</a></div>
   </footer>
 </div>
@@ -625,6 +626,9 @@ function render(){
   var rv=state.view[TAB]==="rate";                        /* the rate-stats explainer */
   $('ratehint').style.display=rv?'':'none';
   if(rv)$('ratehint').innerHTML=rateExplainer();
+  var zv=TAB==="team"&&state.view.team==="zone";          /* the shot-zone explainer */
+  $('zonehint').style.display=zv?'':'none';
+  if(zv)$('zonehint').innerHTML='Each zone shows two numbers: the <strong>bold figure with the %</strong> is the <strong>frequency</strong> — the share of the team’s shots taken from that zone — and the <strong>muted figure beside it</strong> is the <strong>FG%</strong> made there. Columns sort by frequency. These are whole-game, so the FG% ties to the Per-game shooting.';
   $('viewwrap').style.display=VIEWS[TAB].length>1?'':'none';
   $('zonewrap').style.display=(TAB==="team"&&state.view.team==="zone")?'':'none';
   $('minwrap').style.display=TAB==="team"?'none':'';
