@@ -121,7 +121,7 @@ table.freeze tbody tr:hover td:nth-child(2){background:var(--hover)}
   </div>
 
   <p class="lede">Player, team and lineup stats, counted straight off the box scores, the stints and
-    the shot feed &mdash; nothing here is modelled. Narrow it to any date range or the last few games,
+    the shot feed. Nothing here is modelled. Narrow it to any date range or the last few games,
     and read it as totals, per game, per 36 minutes or per 50 possessions.</p>
   <div class="rule"></div>
 
@@ -147,16 +147,16 @@ table.freeze tbody tr:hover td:nth-child(2){background:var(--hover)}
         <button data-m="tot" class="on">Total</button>
         <button data-m="pg">Per game</button>
         <button data-m="p36">Per 36</button>
-        <button data-m="p50" title="Per 50 possessions the player was on the floor for — about one EuroLeague starter's game">Per 50</button>
+        <button data-m="p50" title="Per 50 possessions the player was on the floor for (about one EuroLeague starter's game)">Per 50</button>
       </div></div>
       <div class="fld" id="zonewrap"><label>Zones</label><div class="seg" id="zdetail">
-        <button data-z="0" class="on">Rim · Mid · 3</button>
+        <button data-z="0" class="on">Rim / Mid / 3</button>
         <button data-z="1">5 zones</button>
       </div></div>
       <div class="fld" id="minwrap"><label for="minv" id="minlab">Min minutes</label><input id="minv" type="number" min="0" step="10" value="0"></div>
       <div class="fld"><label for="q">Find</label><input id="q" type="search" placeholder="Player, team or code"></div>
     </div>
-    <p class="hint" id="perhint" style="margin:14px 0 0">Per 50 = per 50 possessions the player was on the floor for. A EuroLeague starter plays about 50 of them a game (40 minutes at this pace), so Per 50 reads like a per-game line without rewarding a faster team or heavier minutes — the EuroLeague cousin of the NBA's per-75.</p>
+    <p class="hint" id="perhint" style="margin:14px 0 0">Per 50 = per 50 possessions the player was on the floor for. A EuroLeague starter plays about 50 of them a game (40 minutes at this pace), so Per 50 reads like a per-game line without rewarding a faster team or heavier minutes. It is the EuroLeague counterpart of the NBA's per-75.</p>
     <p class="hint" id="ratehint" style="margin:14px 0 0;line-height:1.55"></p>
     <p class="hint" id="zonehint" style="margin:14px 0 0;line-height:1.55"></p>
   </div>
@@ -171,15 +171,15 @@ table.freeze tbody tr:hover td:nth-child(2){background:var(--hover)}
   </div>
 
   <footer>
-    Regular season and the old Top&nbsp;16 only &middot; the three most recent seasons &middot; possessions
-    counted from the stints, so ratings and pace need no estimate &middot; shot zones from the shot
+    Regular season and the old Top&nbsp;16 only, for the three most recent seasons. Possessions are
+    counted from the stints, so ratings and pace need no estimate. Shot zones come from the shot
     coordinates on the EuroLeague court (rim / mid / three, expandable to short mid, long mid,
     above-the-break and corner threes).
     <br><br>Garbage time (a lead of 18+ with 6 minutes or fewer left) is <strong>removed from the
-    efficiency numbers</strong> &mdash; team and lineup ratings, pace and the four factors &mdash;
-    and <strong>kept in the descriptive numbers</strong> &mdash; the box lines, the totals /
-    per&nbsp;game / per&nbsp;36 / per&nbsp;50 figures, the rate stats and the shot zones, which stay
-    tied to the official box score. <a href="../about/">Why.</a>
+    efficiency numbers</strong> (team and lineup ratings, pace and the four factors) and
+    <strong>kept in the descriptive numbers</strong> (the box lines, the totals, per&nbsp;game,
+    per&nbsp;36 and per&nbsp;50 figures, the rate stats and the shot zones), which stay tied to the
+    official box score. <a href="../about/">Why.</a>
     <div class="by">Feedback: <a href="mailto:polyzos.filippos@gmail.com">polyzos.filippos@gmail.com</a></div>
   </footer>
 </div>
@@ -197,9 +197,9 @@ function nice(n){if(!n)return'';return n.split(' ').map(function(w){
   if(KEEP[w]||w.length===1)return w;
   w=w.toLowerCase().replace(/(^|[-'.´’])(\p{L})/gu,function(m,p,c){return p+c.toUpperCase();});
   return w.replace(/(^|-)Mc(\p{L})/gu,function(m,p,c){return p+'Mc'+c.toUpperCase();});}).join(' ');}
-var SUFX={Jr:1,Sr:1,II:1,III:1,IV:1,V:1};
+var SUFX={Jr:1,Jnr:1,Junior:1,Sr:1,Snr:1,Senior:1,II:1,III:1,IV:1,V:1};
 function surname(n){n=nice(n);var p=n.split(' ');
-  while(p.length>1&&SUFX[p[p.length-1]])p.pop();   /* drop Jr / III / IV so the family name shows */
+  while(p.length>1&&SUFX[p[p.length-1].replace(/\.$/,'')])p.pop();   /* drop Jr / Jr. / Junior / III so the family name shows */
   return p[p.length-1];}
 function f1(v){return(v>=0?'+':'')+(+v).toFixed(1);}
 function r1(v){return isFinite(v)?(+v).toFixed(1):'–';}
@@ -234,6 +234,8 @@ function indexSeason(S){
   S.tg.forEach(function(r){(S.teamGames[r[0]]||(S.teamGames[r[0]]=[])).push(r[1]);});
   S.pgByPid={};                               /* pid -> [pgRow] */
   S.pg.forEach(function(r){(S.pgByPid[r[0]]||(S.pgByPid[r[0]]=[])).push(r);});
+  S.pzByKey={};                               /* pid|gi -> player shot-zone row (offence) */
+  (S.pz||[]).forEach(function(r){S.pzByKey[r[0]+'|'+r[1]]=r;});
   S.lgByLi={};                                /* li -> [lgRow] */
   S.lg.forEach(function(r){(S.lgByLi[r[0]]||(S.lgByLi[r[0]]=[])).push(r);});
 }
@@ -247,7 +249,8 @@ function playerRows(){
     var gs=S.pgByPid[pid],win=windowSet(gs.map(function(r){return r[1];}));
     var t={gp:0,sec:0,poss:0,pts:0,fg2m:0,fg2a:0,fg3m:0,fg3a:0,ftm:0,fta:0,orb:0,drb:0,ast:0,stl:0,tov:0,blk:0,pf:0,pm:0,
       /* whole-game team + opponent context accumulated over this player's window games, for rate stats */
-      tm5:0,tfga:0,tfta:0,ttov:0,torb:0,tdrb:0,tfgm:0,odrb:0,oorb:0,oposs:0,ofga:0,o3pa:0},team={};
+      tm5:0,tfga:0,tfta:0,ttov:0,torb:0,tdrb:0,tfgm:0,odrb:0,oorb:0,oposs:0,ofga:0,o3pa:0,
+      pz:[0,0,0,0,0,0,0,0,0,0]},team={};   /* rimA,rimM,smA,smM,lmA,lmM,atbA,atbM,cA,cM over the window */
     for(var i=0;i<gs.length;i++){var r=gs[i];if(!win[r[1]])continue;
       t.gp++;t.sec+=r[3];t.poss+=r[19];t.pts+=r[4];t.fg2m+=r[5];t.fg2a+=r[6];t.fg3m+=r[7];t.fg3a+=r[8];
       t.ftm+=r[9];t.fta+=r[10];t.orb+=r[11];t.drb+=r[12];t.ast+=r[13];t.stl+=r[14];t.tov+=r[15];t.blk+=r[16];t.pf+=r[17];t.pm+=r[18];
@@ -255,7 +258,8 @@ function playerRows(){
       var pair=S.tgwByGame[r[1]];                        /* the player's team + its opponent that game (whole game) */
       if(pair){var tw=pair[r[2]],ow=null;for(var ot in pair)if(ot!==r[2])ow=pair[ot];
         if(tw){t.tm5+=tw[2]/60;t.tfga+=tw[6]+tw[8];t.tfta+=tw[10];t.ttov+=tw[15];t.torb+=tw[11];t.tdrb+=tw[12];t.tfgm+=tw[5]+tw[7];}
-        if(ow){t.odrb+=ow[12];t.oorb+=ow[11];t.oposs+=ow[3];t.ofga+=ow[6]+ow[8];t.o3pa+=ow[8];}}}
+        if(ow){t.odrb+=ow[12];t.oorb+=ow[11];t.oposs+=ow[3];t.ofga+=ow[6]+ow[8];t.o3pa+=ow[8];}}
+      var pzr=S.pzByKey[pid+'|'+r[1]]; if(pzr)for(var zj=0;zj<10;zj++)t.pz[zj]+=pzr[zj+2];}   /* player shot zones */
     if(!t.gp)continue;
     if(t.sec/60<state.minv)continue;
     var tm=Object.keys(team).sort(function(a,b){return team[b]-team[a];})[0];
@@ -287,8 +291,15 @@ var PCOLS_RATE=[
  {k:"ts",t:"TS%"},{k:"efg",t:"eFG%"},{k:"usg",t:"USG%"},
  {k:"orbp",t:"ORB%"},{k:"drbp",t:"DRB%"},{k:"trbp",t:"TRB%"},{k:"astp",t:"AST%"},
  {k:"stlp",t:"STL%"},{k:"blkp",t:"BLK%"},{k:"tovp",t:"TOV%"}];
+/* player Shot zones (offence only); swapped collapsed/expanded by the Zones toggle via curView() */
+var PZCTX=[{k:"name",t:"Player",l:1},{k:"team",t:"Team",l:1},{k:"gp",t:"GP"}];
+var PZONE_COLL_V={id:"zone",t:"Shot zones",def:"zr",
+  cols:PZCTX.concat([{k:"zr",t:"Rim"},{k:"zm",t:"Mid"},{k:"z3",t:"3PT"}])};
+var PZONE_EXP_V={id:"zone",t:"Shot zones",def:"zrim",
+  cols:PZCTX.concat([{k:"zrim",t:"Rim"},{k:"zsm",t:"Short mid"},{k:"zlm",t:"Long mid"},{k:"zatb",t:"ATB 3"},{k:"zcor",t:"Corner 3"}])};
 var PVIEWS=[{id:"box",t:"Box score",cols:PCOLS_BOX,def:"pts"},
-            {id:"rate",t:"Rate stats",cols:PCOLS_RATE,def:"usg"}];
+            {id:"rate",t:"Rate stats",cols:PCOLS_RATE,def:"usg"},
+            PZONE_COLL_V];
 /* derive the display value + sort value for a player row and column */
 function pcell(t,k){
   var fgm=t.fg2m+t.fg3m,fga=t.fg2a+t.fg3a,reb=t.orb+t.drb,mp=t.sec/60;
@@ -327,6 +338,10 @@ function pcell(t,k){
     case"blkp":{var dn=mp*(t.ofga-t.o3pa);return{v:dn>0?r1(100*t.blk*t.tm5/dn):'–',s:dn>0?t.blk*t.tm5/dn:-1};}
     case"tovp":{var dn=fga+0.44*t.fta+t.tov;return{v:dn>0?pct(t.tov,dn):'–',s:dn>0?t.tov/dn:-1};}
   }
+  /* player shot zones (offence): frequency = share of his shots there, FG% = make rate */
+  var PZ={zrim:[0],zsm:[2],zlm:[4],zatb:[6],zcor:[8],zr:[0],zm:[2,4],z3:[6,8]}[k];
+  if(PZ){var zz=zfreq(t.pz,PZ); if(!isFinite(zz.freq)) return{v:'–',s:-1};
+    return{v:'<span class="z-f">'+r1(zz.freq)+'%</span> <span class="z-p">'+r1(zz.fg)+'</span>',s:zz.freq};}
   return{v:"",s:0};
 }
 function renderPlayers(){
@@ -417,7 +432,7 @@ var TVIEWS=[
    attempt positions (even indices) to combine, so Mid = [2,4] and Three = [6,8] collapse cleanly */
 function zfreq(arr,idxs){var tot=arr[0]+arr[2]+arr[4]+arr[6]+arr[8],a=0,m=0;
   for(var i=0;i<idxs.length;i++){a+=arr[idxs[i]];m+=arr[idxs[i]+1];}
-  return{freq:tot>0?100*a/tot:0,fg:a>0?100*m/a:0,att:a};}
+  return{freq:tot>0?100*a/tot:NaN,fg:a>0?100*m/a:NaN,att:a};}   /* NaN -> '–' when there are no shots (e.g. pz not loaded yet) */
 function tcell(a,k){
   var ortg=100*a.pts/a.poss,drtg=100*a.opts/a.oposs,pace=a.sec>0?2400*(a.poss)/a.sec:0;
   switch(k){
@@ -466,7 +481,7 @@ function tcell(a,k){
           zr:[a.z,[0]],zm:[a.z,[2,4]],z3:[a.z,[6,8]],                          /* collapsed Rim / Mid / Three */
           ozrim:[a.oz,[0]],ozsm:[a.oz,[2]],ozlm:[a.oz,[4]],ozatb:[a.oz,[6]],ozcor:[a.oz,[8]],
           ozr:[a.oz,[0]],ozm:[a.oz,[2,4]],oz3:[a.oz,[6,8]]}[k];
-  if(ZM){var zz=zfreq(ZM[0],ZM[1]);
+  if(ZM){var zz=zfreq(ZM[0],ZM[1]); if(!isFinite(zz.freq)) return{v:'–',s:-1};
     return{v:'<span class="z-f">'+r1(zz.freq)+'%</span> <span class="z-p">'+r1(zz.fg)+'</span>',s:zz.freq};}
   return{v:"",s:0};
 }
@@ -510,7 +525,8 @@ var LVIEWS=[{id:"all",t:"Lineups",def:"poss",cols:LCOLS}];
 /* ---------- views: one column group shown at a time (keeps the header from being squeezed) ---------- */
 var VIEWS={player:PVIEWS,team:TVIEWS,lineup:LVIEWS};
 function curView(tab){var vs=VIEWS[tab];for(var i=0;i<vs.length;i++)if(vs[i].id===state.view[tab]){
-  if(tab==="team"&&vs[i].id==="zone") return state.zoneExpand?ZONE_EXP_V:ZONE_COLL_V;   /* Zones toggle */
+  if(vs[i].id==="zone"){var ex=state.zoneExpand;                                         /* Zones toggle */
+    return tab==="team"?(ex?ZONE_EXP_V:ZONE_COLL_V):(ex?PZONE_EXP_V:PZONE_COLL_V);}
   return vs[i];} return vs[0];}
 function viewHasKey(tab,key){var cs=curView(tab).cols;for(var i=0;i<cs.length;i++)if(cs[i].k===key)return true;return false;}
 function fixKey(tab){if(!viewHasKey(tab,state.k[tab])){state.k[tab]=curView(tab).def;state.dir[tab]=(state.k[tab]==="team"||state.k[tab]==="name")?1:-1;}}
@@ -528,10 +544,10 @@ var RATEKIND={
   astp:["freq","share of teammates' made field goals he set up"],
   stlp:["freq","steals per opponent possession"],
   blkp:["freq","blocks per opponent two-point attempt"],
-  tovp:["freq","turnovers per play he finished — lower is better"],
+  tovp:["freq","turnovers per play he finished (lower is better)"],
   tts:["eff","team points per shooting possession"],
   tastp:["freq","share of the team's made field goals that were assisted"],
-  asto:["eff","assists per turnover — higher is better"],
+  asto:["eff","assists per turnover (higher is better)"],
   ttrbp:["freq","the team's share of all available rebounds"],
   tstlp:["freq","steals per opponent possession"],
   tblkp:["freq","blocks per opponent two-point attempt"]};
@@ -539,9 +555,9 @@ function rateExplainer(){
   var cols=curView(TAB).cols,eff=[],freq=[];
   cols.forEach(function(c){var r=RATEKIND[c.k];if(!r)return;(r[0]==="eff"?eff:freq).push('<strong>'+c.t+'</strong> '+r[1]);});
   var p=[];
-  if(eff.length) p.push('<strong>Efficiency</strong> — how well: '+eff.join('; ')+'.');
-  if(freq.length) p.push('<strong>Frequency</strong> — how often, as a share: '+freq.join('; ')+'.');
-  p.push('All are tempo-free, so pace and minutes don’t flatter them. Each column sorts by the value shown, highest first — click a header to reverse.');
+  if(eff.length) p.push('<strong>Efficiency</strong> (how well): '+eff.join('; ')+'.');
+  if(freq.length) p.push('<strong>Frequency</strong> (how often, as a share): '+freq.join('; ')+'.');
+  p.push('All are tempo-free, so pace and minutes do not flatter them. Each column sorts by the value shown, highest first; click a header to reverse.');
   return p.join(' ');
 }
 function lcell(a,k){var ortg=a.offP>0?100*a.pts/a.offP:0,drtg=a.defP>0?100*a.opts/a.defP:0;
@@ -565,7 +581,7 @@ function renderLineups(){
   head(LCOLS,"lineup");
   var h='';
   for(var i=0;i<rows.length;i++){var a=rows[i];
-    var names=a.pids.map(function(p){return surname(S.players[p]||p);}).sort().join(' · ');
+    var names=a.pids.map(function(p){return surname(S.players[p]||p);}).sort().join(', ');
     h+='<tr><td class="rank">'+(i+1)+'</td>'+
       '<td class="l lineup">'+names+'</td>'+
       '<td class="l team" title="'+((IDX.teams&&IDX.teams[a.team])||a.team)+'">'+a.team+'</td>';
@@ -617,20 +633,20 @@ function winLabel(){
   var parts=[];
   if(state.lastN>0)parts.push('last '+state.lastN+' games');
   if(state.from||state.to)parts.push((state.from||'start')+' to '+(state.to||'latest'));
-  return parts.length?parts.join(' · '):'full season';
+  return parts.length?parts.join(', '):'full season';
 }
 function render(){
-  var perOk=TAB==="player"&&state.view.player!=="rate";   /* rate stats are not Total/Per-scaled */
+  var perOk=TAB==="player"&&state.view.player!=="rate"&&state.view.player!=="zone";   /* rate & zone views are not Total/Per-scaled */
   $('modewrap').style.display=perOk?'':'none';
   $('perhint').style.display=(perOk&&state.mode==="p50")?'':'none';
   var rv=state.view[TAB]==="rate";                        /* the rate-stats explainer */
   $('ratehint').style.display=rv?'':'none';
   if(rv)$('ratehint').innerHTML=rateExplainer();
-  var zv=TAB==="team"&&state.view.team==="zone";          /* the shot-zone explainer */
+  var zv=state.view[TAB]==="zone";                        /* the shot-zone explainer (team or player) */
   $('zonehint').style.display=zv?'':'none';
-  if(zv)$('zonehint').innerHTML='Each zone shows two numbers: the <strong>bold figure with the %</strong> is the <strong>frequency</strong> — the share of the team’s shots taken from that zone — and the <strong>muted figure beside it</strong> is the <strong>FG%</strong> made there. Columns sort by frequency. These are whole-game, so the FG% ties to the Per-game shooting.';
+  if(zv)$('zonehint').innerHTML='Each zone shows two numbers. The <strong>bold figure with the %</strong> is the <strong>frequency</strong> (the share of shots taken from that zone). The <strong>muted figure beside it</strong> is the <strong>FG%</strong> made there. Columns sort by frequency. These are whole-game, so the FG% ties to the Per-game shooting.';
   $('viewwrap').style.display=VIEWS[TAB].length>1?'':'none';
-  $('zonewrap').style.display=(TAB==="team"&&state.view.team==="zone")?'':'none';
+  $('zonewrap').style.display=zv?'':'none';
   $('minwrap').style.display=TAB==="team"?'none':'';
   $('minlab').textContent=TAB==="lineup"?'Min poss':'Min minutes';
   $('win').textContent='Showing: '+winLabel();
@@ -666,7 +682,7 @@ document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click'
 $('view').addEventListener('change',function(){state.view[TAB]=this.value;fixKey(TAB);render();});
 $('zdetail').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
   document.querySelectorAll('#zdetail button').forEach(function(x){x.classList.remove('on');});
-  b.classList.add('on');state.zoneExpand=b.getAttribute('data-z')==='1';fixKey('team');render();});
+  b.classList.add('on');state.zoneExpand=b.getAttribute('data-z')==='1';fixKey(TAB);render();});
 $('season').addEventListener('change',function(){
   /* season files load lazily; fetch if needed */
   var code=this.value;
