@@ -9,7 +9,7 @@ Everything listed here can be built from the data already in this repository. Th
   - player and team box scores;
   - the head coach for every game;
   - the play-by-play, with every substitution, timeout and game-clock stamp;
-  - every shot with coordinates, zone, score state and fast-break, second-chance and off-turnover
+  - every shot with coordinates, zone, score state and fast break, second-chance and off-turnover
     flags;
   - player biographies;
   - for the live season, the full schedule.
@@ -26,7 +26,7 @@ only lists what the model uses.
 ## Team stats
 
 **Efficiency and four factors with garbage time removed.** Offensive and defensive rating, pace,
-effective field goal percentage, turnover rate, offensive and defensive rebounding, and free-throw
+effective field goal percentage, turnover rate, offensive and defensive rebounding, and free throw
 rate, for every team and its opponents. Decided minutes are removed with the EuroLeague rule
 described in the design notes. This is the team page Cleaning the Glass built for the NBA.
 Tested on the stints: decided possessions are only about five to seven percent of the total, and
@@ -53,22 +53,22 @@ opponent a running start; a ball out of bounds does not. The points each kind co
 each by team and player, and which ball-handlers give up the expensive ones. Reading:
 [Inpredictable, live ball vs dead ball turnovers](https://inpredictable.com/2015/11/live-ball-vs-dead-ball-turnovers.html).
 
-**Play context: halfcourt, transition, putbacks.** Every shot carries fast-break, second-chance and
+**Play context: halfcourt, transition, putbacks.** Every shot carries fast break, second-chance and
 off-turnover flags, and the clock shows how quickly it came. Those give efficiency in halfcourt, in
 transition and on putbacks, for each team and allowed by each defense. The EuroLeague publishes the
 point totals; the per-possession rates and the defensive side are not public. Reading:
 [Cleaning the Glass, play context](https://cleaningtheglass.com/stats/guide/league_context).
 
 **Shot profiles.** Where a team shoots from and how well, and what it allows, against the league:
-rim, short and long mid-range, corner and above-the-break threes, as shares of attempts and as
+rim, short and long mid range, corner and above-the-break threes, as shares of attempts and as
 accuracy. Complete from 2015-16, when the shot feed covers every field goal.
 
-**How much a defense controls opponent three-point shooting.** In college and NBA data, a defense
-controls how many threes it allows far more than how many go in, and opponent three-point percentage
-barely repeats from season to season. Both halves can be tested here: allowed three-point rate and
+**How much a defense controls opponent three point shooting.** In college and NBA data, a defense
+controls how many threes it allows far more than how many go in, and opponent three point percentage
+barely repeats from season to season. Both halves can be tested here: allowed three point rate and
 allowed percentage, split-half and year to year, for twenty seasons. If the result holds, it also
-says how much of a team's defensive rating is luck. Tested here, and it holds: opponent three-point
-attempt rate repeats well (split-half about 0.72), while opponent three-point percentage allowed is
+says how much of a team's defensive rating is luck. Tested here, and it holds: opponent three point
+attempt rate repeats well (split-half about 0.72), while opponent three point percentage allowed is
 close to noise (about 0.16). Luck-adjusting a defensive rating, replacing the opponents' made threes and
 free throws with their expected rate, lifts the stability of that rating (split-half 0.56 to 0.65) while
 barely changing net rating. A defense controls the shots it allows far more than whether they fall, so
@@ -158,7 +158,7 @@ games and blowouts, and how the closed licences and the moves from 24 to 16 to 1
 changed both. Reading:
 [Basketball Analytics Lab, exploring competitive dynamics across European basketball leagues](https://basketballanalyticslab.substack.com/p/exploring-competitive-dynamics-across).
 
-**Two decades of trends.** Pace, three-point rate, rim rate, free-throw rate, assist rate and
+**Two decades of trends.** Pace, three point rate, rim rate, free throw rate, assist rate and
 scoring by season since 2007-08: an update of the study that covered the decade before it. Reading:
 Štrumbelj et al.,
 [*A Decade of Euroleague Basketball*](https://pmc.ncbi.nlm.nih.gov/articles/PMC3827757),
@@ -177,7 +177,7 @@ Carta, Favero & Maver,
 Journal of Sports Analytics (2026).
 
 **Referees.** Every fixture records the three-man crew that worked it, and nothing is built on it yet.
-Foul and free-throw rates by crew, pace under each, how tightly or loosely a crew calls, and whether the
+Foul and free throw rates by crew, pace under each, how tightly or loosely a crew calls, and whether the
 home whistle varies from one crew to the next. The call consistency within a crew of three, and a
 referee-adjusted foul-drawing rate for players that tells a real foul-drawer apart from the beneficiary
 of a lenient night. It is a largely untouched EuroLeague topic that the data supports outright, and it
@@ -215,9 +215,9 @@ possession of twenty seasons can be found. From them:
   games reach clutch time and how often each team wins them;
 - for players: clutch minutes, points per 100, shooting by zone, share of the team's clutch shots,
   turnovers and free throws, and on/off within clutch time;
-- how the game changes when it tightens: pace, three-point rate, free-throw rate, the assisted
+- how the game changes when it tightens: pace, three point rate, free throw rate, the assisted
   share of makes (a fall means more one-on-one play) and fouling;
-- a EuroLeague definition, since five points is a bigger margin in a lower-scoring league: the
+- a EuroLeague definition, since five points is a bigger margin in a lower scoring league: the
   window and margin set from comeback rates, the way the garbage-time rule was;
 - a leverage version once win probability exists, weighting each possession by how much it can
   swing the result rather than by a fixed window;
@@ -240,7 +240,7 @@ count.
 
 **Timeouts.** When coaches call them (after runs, before free throws, at the end), and what follows:
 - the scoring margin before and after;
-- free-throw accuracy after a timeout called to make the shooter wait.
+- free throw accuracy after a timeout called to make the shooter wait.
 
 Reading: Carta, Favero & Maver (2026), above;
 [*"Icing the shooter" in basketball: the unintended consequences of time-out management when the game is on the line*](https://lida.sport-iat.de/dbb/Record/4085006?lng=en),
@@ -313,7 +313,7 @@ good-looking option sometimes worth removing.
 **Defensive profile while on the floor.** For each player, what opponents shot while he was on the
 floor:
 - rim attempt rate;
-- three-point attempt rate;
+- three point attempt rate;
 - accuracy at the rim.
 
 These are the rim-deterrence features the box prior already builds, published as stats. The tracking
@@ -347,7 +347,7 @@ starting five, and how both relate to results, early in the season especially. R
 
 Their weights cannot be used as published. Every coefficient was fitted on NBA data, and the
 EuroLeague differs on the things those formulas lean on: 40-minute games, about 70 possessions a
-team rather than 100, a shorter three-point line, and different assist and three-point rates.
+team rather than 100, a shorter three point line, and different assist and three point rates.
 Applied as they are, the numbers would not mean here what they mean in the NBA. So the project starts
 with recalibration:
 - refit each coefficient against EuroLeague targets, such as how a player's presence changes his
@@ -384,7 +384,7 @@ the duos a team runs through. Only assisted makes are visible, not every pass. R
 creates his own shot and who finishes what others create. The assisted share is already a model
 feature.
 
-**Fouls drawn and foul trouble.** Foul-drawing rates, and-ones, and free-throw trips per shot. Also
+**Fouls drawn and foul trouble.** Foul-drawing rates, and-ones, and free throw trips per shot. Also
 how a player's minutes and aggression change once he picks up his third and fourth foul, which
 matters more with five fouls than six.
 
@@ -548,7 +548,7 @@ Reading: Deshpande & Jensen (2016), above.
 **Ratings that drift within a season.** The game-by-game version above, used as the model rather
 than as a description. Reading: Fearnhead & Taylor (2011), above.
 
-**Fit the prior and the on/off together.** FPM builds a rating in stages: the box-score prior is
+**Fit the prior and the on/off together.** FPM builds a rating in stages: the box score prior is
 fit first, then the regularized on/off is pulled toward it. The alternative is to estimate both at
 once in a single Bayesian model, so the prior and the on/off inform each other instead of one being
 frozen before the other is fit, with confidence intervals on every rating as a by-product. Whether a
@@ -575,7 +575,7 @@ opponent's points per 100 with a lineup on the floor, which bundles what the def
 together with the opponent's shooting luck into one noisy number. The alternative is to fit four
 defensive RAPMs instead, one each for how a lineup suppresses opponent shooting, forces turnovers,
 holds the defensive glass and keeps teams off the line, then recombine them with the usual four-factor
-weights. Estimating the stable parts on their own and reassembling them throws away the free-throw and
+weights. Estimating the stable parts on their own and reassembling them throws away the free throw and
 opponent-shooting noise the single net-points fit swallows whole. Tried on the stints here, the
 four-factor build forecast next-season defense about four times better than the net-points on/off, by a
 wide margin and in every season pair tested, the largest defensive edge measured so far, and it lands on
