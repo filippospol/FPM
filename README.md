@@ -39,7 +39,7 @@ sees everything but lies. Laying one over the other is where the "fair" comes fr
 
 ## How it works
 
-FPM is a regularized on/off rating (RAPM) anchored to an era-neutral, position-aware box-score prior.
+FPM is a regularized on/off rating (RAPM) anchored to an era-neutral, position-aware box score prior.
 The box score sets what to expect from a player, the scoreboard says what actually happened, and the
 blend is steadier than either on its own. A few things worth knowing:
 
@@ -48,7 +48,7 @@ blend is steadier than either on its own. A few things worth knowing:
   predicted the next season worse, so shot-making is treated as a skill and the box prior and the shrink
   are left to damp the luck.
 - **Every season is judged on its own**, so a 2009 player and a 2024 one meet on equal footing even
-  though the three-point line and the pace moved in between.
+  though the three point line and the pace moved in between.
 - **An aging curve and a recency filter** keep the number tracking how a player is doing now, with older
   seasons fading and the current season loosening as games pile up.
 
@@ -59,10 +59,10 @@ choose them sit next to the model.
 
 FPM is in **points per 100 possessions** relative to an average rotation player, so 0 is average. One
 point of FPM is worth about one point per 100 of a lineup's margin the next season. A season runs from
-roughly −7 to +8. Around +2.5 or better is a top-20 player, and the best reach +6 or +7.
+roughly −7 to +8. Around +2.5 or better is a top 20 player, and the best reach +6 or +7.
 
 ## The write-up
 
 - [How FPM works, in plain terms](docs/about/fpm-explained.md)
 - [Design notes, sources and limitations](docs/about/fpm-design.md)
-- [Scope](docs/about/fpm-scope.md) · [Future work](docs/about/fpm-future-work.md) · [Acknowledgements](docs/about/fpm-acknowledgements.md)
+- [Scope](docs/about/fpm-scope.md), [Future work](docs/about/fpm-future-work.md) and [Acknowledgements](docs/about/fpm-acknowledgements.md)
