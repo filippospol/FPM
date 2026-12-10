@@ -9,7 +9,7 @@ technical detail, with the full bibliography, is in the
 Every impact metric is really after the same thing: when a guy is on the floor, does his team win the
 possession battle, and how much of that is actually him rather than the four teammates standing next to
 him? FPM answers that with one number, in points per 100 possessions above an average player. Zero is
-average. About +2.5 or better is a top-20 player, and the best reach +6 to +7.
+average. About +2.5 or better is a top 20 player, and the best reach +6 to +7.
 
 ## Why the obvious approaches fall short
 
@@ -23,7 +23,7 @@ everything, including all the invisible stuff the box score misses. The problem 
 noisy, and it can't tell a player apart from whoever he happens to play with. Stick a role player next
 to two stars and his on/off looks great. Leave a star on a bad team and he looks ordinary.
 
-So both views are half-blind. FPM's whole idea is to make them check each other, and that's where the
+So each view is blind in its own way. FPM's whole idea is to make them check each other, and that's where the
 "fair" comes from.
 
 ## How it actually works
@@ -47,19 +47,19 @@ what the shots were worth instead of whether they went in: a wide-open three was
 rate whether it swished or rimmed out. It sounded right and tested badly. In this league, making shots
 and forcing misses are skills that carry over from one season to the next, and grading every shot at
 the league average throws that away along with the noise. So the on/off side counts the real score,
-and the box-score anchor is what keeps one hot month from running away with a rating.
+and the box score anchor is what keeps one hot month from running away with a rating.
 
 A couple of things keep the comparisons honest. The EuroLeague of 2009 barely resembles today's: the
-three-point line was pushed further out, the competition's format has been reworked more than once, and
+three point line was pushed out further, the competition's format has been reworked more than once, and
 teams shoot far more threes than they used to. So every player is judged against his own season rather
 than some fixed yardstick, the way you'd grade each class on its own curve. And because a big and a
 guard aren't doing the same job, especially on defense, FPM weighs the
 right things for each and sorts players into guard, wing, forward, and big. It also tags everyone by
-role, from star down to "too few games," which makes a decent gut-check: if a deep bench player shows
+role, from star down to "too few games," which makes a decent sanity check: if a deep bench player shows
 up near the top, that's usually worth a second look.
 
 Last, it tries to stay current. Players peak in their late twenties and slide from there, quickly once
-they hit their mid-thirties, so a monster year at 27 isn't allowed to vouch for the same guy at 34, and
+they hit their mid thirties, so a monster year at 27 isn't allowed to vouch for the same guy at 34, and
 the rating quietly ages him down. Each season is also tied to a player's own recent form, with older
 years fading out, more like a rolling memory than a flat career average. Early in a season, before
 there's much to go on, the number leans on what we already knew about him, because six games don't tell
@@ -75,7 +75,7 @@ a year away is carried forward from his last rating.
 
 None of these knobs were set by feel. Each one had to earn its place by making the model better at
 predicting what a player does the *following* season, not at producing a leaderboard that looks tidy
-today. A few reasonable-sounding ideas got cut for failing that test, like docking players who change
+today. A few ideas that sounded reasonable got cut for failing that test, like docking players who change
 teams, or stuffing shot-location detail into the prior.
 
 ## The one thing it can't do
@@ -83,7 +83,7 @@ teams, or stuffing shot-location detail into the prior.
 The quiet work of a great perimeter defender (pressuring the ball, chasing over screens, forcing an
 ugly miss) barely registers in the numbers, FPM included. It does well with rim protectors and picks
 up good guard defenders when the scoreboard backs them up, but every so often it'll shortchange an
-elite on-ball guy. That's a limit of what the stats can see, and it's better to say so than pretend
+elite guy guarding the ball. That's a limit of what the stats can see, and it's better to say so than pretend
 otherwise.
 
 ## It can't fully separate a player from his team
@@ -95,19 +95,19 @@ player look better, and a weak setup makes him look worse. That's part of why na
 Tavares turn up near the top across several seasons. They're genuinely excellent, but they also play in
 strong, stable setups that feed their strengths, a shooter getting clean looks, a big getting fed at the
 rim, and some of that team context lands in their number. A high FPM is best read as impact in a
-situation, not a context-free skill score.
+situation, not a skill score stripped of context.
 
 ## The numbers underneath
 
 All of this rides on one modelled number. If you'd rather see the material it is built from, the
 [Stats page](../stats/) lays it out for the three most recent seasons: every player's box line and
-shooting, each team's ratings, four factors and shot-zone mix on both ends, and the five-man lineups
-with their net ratings. You can hold any of it to a date range or the last few games, and read the
-player numbers as totals, per game, per 36 minutes or per 50 possessions — about one EuroLeague
-starter's game, the local cousin of the NBA's per-75 — or as tempo-free rate stats (usage, true
-shooting, the rebounding, assist, steal, block and turnover shares). The efficiency numbers there — the
-team and lineup ratings, pace and the four factors — strip garbage time; the box lines, the
-per-game/36/50 figures, the rate stats and the shot-zone splits keep the whole game, so they stay tied
+shooting, each team's ratings, four factors and shot zone mix on both ends, and the lineups, five men at
+a time, with their net ratings. You can hold any of it to a date range or the last few games, and read the
+player numbers as totals, per game, per 36 minutes or per 50 possessions, which is about one EuroLeague
+starter's game and the local cousin of the NBA's per 75, or as rate stats that set pace aside (usage, true
+shooting, the rebounding, assist, steal, block and turnover shares). The efficiency numbers there (the
+team and lineup ratings, pace and the four factors) strip garbage time; the box lines, the per game, per
+36 and per 50 figures, the rate stats and the shot zone splits keep the whole game, so they stay tied
 to the official box score. The [method notes](../about/) say exactly which is which and why.
 
 ## Bottom line
