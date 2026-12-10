@@ -1,4 +1,4 @@
-# FPM: Design Notes, Sources and Limitations
+# FPM: Design notes, sources and limitations
 
 How the metric came together, what it borrows and from whom, and where it falls short.
 
@@ -6,7 +6,7 @@ How the metric came together, what it borrows and from whom, and where it falls 
 
 The starting point is a complaint about PIR. The EuroLeague's official efficiency number is a counting
 stat in a suit: it adds the good, subtracts the bad, and never minds that a possession used isn't worth
-the same as a possession saved, or that the weights were never really justified. A high-volume scorer on
+the same as a possession saved, or that the weights were never really justified. A high volume scorer on
 a weak team can out-PIR a player who quietly makes his team much better. FPM is meant to answer the
 question PIR dodges: when a player is on the floor, does his team outscore the opponent by more?
 
@@ -18,7 +18,7 @@ tight, the same five play together constantly, and the regression can't cleanly 
 season of on/off is mostly noise.
 
 The fix is a solved problem in the NBA, and it keeps showing up under different names. EPM, LEBRON,
-PIPM, BPM, DARKO and RAPTOR all do the same two things under the branding: start from a box-score prior
+PIPM, BPM, DARKO and RAPTOR all do the same two things under the branding: start from a box score prior
 (a model of what a player's production should be worth), then let the regularized on/off pull that prior
 around. The box score is steady but blind; the scoreboard sees everything but lies; put one on top of
 the other and you get something that's both. That is the skeleton of FPM: a prior-informed RAPM, offense
@@ -26,13 +26,13 @@ and defense split out, fit on the actual score, with single-season offensive on/
 toward the prior so one hot month can't run away with the leaderboard.
 
 The rest is a matter of doing it for the EuroLeague instead of importing NBA numbers, which matters more
-than it sounds. The WINSCORE authors showed that box-score weights fit on the NBA don't transfer to
+than it sounds. The WINSCORE authors showed that box score weights fit on the NBA don't transfer to
 Europe, which is reason enough to fit everything from scratch. Earlier European work points at both the
 approach and the pitfalls: Olivo's thesis (elastic-net RAPM on these very seasons), Dewandeler's
 RAPM-EU, German Basketball Analytics' xEuPM, Clutch Data's possession-weighted RAPM, and the Grassetti
 papers warning that EuroLeague lineup synergies run larger than the NBA's, which makes individual effects
 harder to pin down here. So the prior is era-neutral, position-aware, and padded toward role baselines
-for thin samples. Era-neutral means every player is judged against his own season, since the three-point
+for thin samples. Era-neutral means every player is judged against his own season, since the three point
 line moved out in 2010 (Štrumbelj and colleagues measured what that did to shooting and pace) and the
 format of the competition changed more than once over the years.
 
@@ -48,8 +48,8 @@ every ridge penalty, with or without the prior, a regression on the actual score
 season better, and so did two softer versions, one valuing shots at each shooter's own stabilized rate
 and one adjusting the defensive side only. The reading is that in the EuroLeague shot-making and
 forcing misses are persistent skills, and valuing every shot at the league rate removes them along with
-the noise. So the regression is fit on the actual score, and the box-score prior, which carries a
-stabilized true-shooting rate, together with the offensive shrink is what keeps a hot month in check.
+the noise. So the regression is fit on the actual score, and the box score prior, which carries a
+stabilized true shooting rate, together with the offensive shrink is what keeps a hot month in check.
 On top of that sit a couple of ideas from the dynamic-talent world: Engelmann's aging-to-peak and
 opponent-luck notes, and
 Medvedovsky and Patton's DARKO, which treats talent as a moving thing you keep updating rather than a season you average.
@@ -69,9 +69,21 @@ tests and in the scale, a returning player is carried forward from his last rati
 counted as somewhat below average instead of average. That changes no player's rating; it makes the
 forecast, and so the test every setting is judged by, more honest.
 
+A related point, since the newcomer question invites it: the EuroLeague has nothing like the NBA's
+rookie penalty, and the reason is age. An NBA rookie usually arrives at 19 or 20 and rates well below
+average his first year, so a draft class drags down the team that plays it. The EuroLeague intake is
+older. A debutant here is more often a developed professional than a teenager: since 2010 the median
+first full EuroLeague season lands around 27, most newcomers are 24 or older, and only a handful turn up
+at 21 or younger. As a group their first season rates about average rather than below it, and the
+clearly negative debuts are concentrated in the youngest bracket, who are rare to begin with. A newcomer
+here tends to enter nearer his peak than a rookie does, which is why the familiar early career drag
+barely shows at this level. The model still gives a player with no EuroLeague history a modestly below
+average prior, a safe default when nothing is known yet; the realized debut numbers say that is about
+right for the youngest and a touch pessimistic for the older majority.
+
 The last choice is a habit more than a feature. The tuning parameters are set by retrodiction, so a
 piece stays in only if it helps predict what a player does next, not because it makes the current
-leaderboard look right. That rule threw out a few reasonable-sounding ideas: docking players who change
+leaderboard look right. That rule threw out a few ideas that sounded reasonable: docking players who change
 teams, piling shot-location features into the prior, a four-factor prior and, as above, the
 expected-points target all failed the test, so none of them made it in. The tests live in the engine
 next to the model, and every setting has a number from them: the ridge penalty, how far the offensive
@@ -120,7 +132,7 @@ official, whole-game ones, so the team and opponent totals they are divided by a
 trimming only the denominator would quietly inflate every rate, and stripping a descriptive count would
 break the tie to the official box score sitting beside it. One visible consequence: a team's offensive
 rebounding appears as a garbage-stripped ORB% in the four factors and as a whole-game TRB% in the rate
-stats — the same skill on two different bases, efficiency versus description. Garbage time is only a few
+stats: the same skill on two different bases, efficiency versus description. Garbage time is only a few
 percent of possessions, so what it distorts is quality, not volume, which is exactly the line the rule
 draws.
 
@@ -135,11 +147,11 @@ next to the project it belongs to. A short list of surveys closes the section.
 
 ### RAPM and adjusted plus-minus (foundations)
 
-- **Rosenbaum, D. (2004).** *Measuring How NBA Players Help Their Teams Win.* The original box-score plus-minus. https://www.82games.com/comm30.htm
+- **Rosenbaum, D. (2004).** *Measuring How NBA Players Help Their Teams Win.* The original box score plus-minus. https://www.82games.com/comm30.htm
 - **Sill, J. (2010).** *Improved NBA Adjusted +/− Using Regularization.* MIT Sloan. The founding ridge-RAPM paper. https://supermariogiacomazzo.github.io/STOR538_WEBSITE/Articles/Basketball/Basketball_Sill.pdf
 - **Macdonald, B. (2012).** *Adjusted Plus-Minus using Ridge Regression.* Ridge APM with a custom response; the template for the expected-points version that was tried and dropped. https://arxiv.org/abs/1201.0317
 - **Jacobs, J. (Squared Statistics).** The clearest public walk-through of how RAPM is actually built: a multi-part series covering the design matrix, the ridge penalty read as a zero-centered prior, how stint-building and possession counting swing the result, and standard errors near two to two-and-a-half points per 100 that leave most top players statistically tied. The blog ranges well past RAPM, into shot charts, tracking and general statistical method. https://squared2020.com, with the RAPM build-up at https://squared2020.com/2018/12/24/regularized-adjusted-plus-minus-part-iii-what-had-really-happened-was/ and the error work at https://squared2020.com/2019/10/03/exercising-error-quantifying-statistical-tests-under-rapm-part-iv/
-- **Engelmann, J.** *How to build an NBA player metric.* A step-by-step RAPM build from public data, with code: stint construction, ridge with separate offensive and defensive penalties chosen by cross-validation, home-court and season controls, and a rolling next-season out-of-sample test against a baseline. The practical companion to the papers above, and the source for several ideas FPM tests on its own data: time-decay recency, aging, the rubber-band behaviour of a rating, a coach term, and the free-throw substitution that swaps a non-final free throw's result for the shooter's own rate to cut noise, a close cousin of the expected-points target FPM tried and dropped. https://www.roycewebb.com/p/how-to-build-an-nba-player-metric
+- **Engelmann, J.** *How to build an NBA player metric.* A step-by-step RAPM build from public data, with code: stint construction, ridge with separate offensive and defensive penalties chosen by cross-validation, home-court and season controls, and a rolling next-season out-of-sample test against a baseline. The practical companion to the papers above, and the source for several ideas FPM tests on its own data: time-decay recency, aging, the rubber-band behaviour of a rating, a coach term, and the free throw substitution that swaps a non-final free throw's result for the shooter's own rate to cut noise, a close cousin of the expected-points target FPM tried and dropped. https://www.roycewebb.com/p/how-to-build-an-nba-player-metric
 
 ### All-in-one metrics and box priors (the architecture FPM mirrors)
 
@@ -150,8 +162,8 @@ next to the project it belongs to. A short list of surveys closes the section.
 - **FiveThirtyEight (RAPTOR).** A box/tracking and on-off blend. https://fivethirtyeight.com/methodology/how-our-raptor-metric-works/
 - **Medvedovsky, K. & Patton, A. (DARKO).** A daily-updating talent model with aging built in. https://kmedved.com/
 - **LUMA Basketball Research (ARC, LOKI).** An open, community-run NBA project: ARC is its attribution rating, an expected-box-value-prior RAPM in points per 100 against an average possession, and LOKI is the matching forward projection; the same group runs the open Hoop Impact Bench, which scores these metrics against real games. LUMA's possession-value framing was the reference for the shot-aware, expected-points target FPM tried and dropped. https://lumahoops.org (leaderboard https://court-share.com/luma, bench https://hoopimpactbench.org)
-- **CourtSignal (PULSE).** A Bayesian prior-informed RAPM for the NBA: a box-score prior trained walk-forward on a career RAPM target, cross-fit by player, with a REML-tuned lineup update on the points-per-100 scale. An independent build that converged on the same architecture as FPM, down to leaning the prior harder on offense than defense, and split into a retrospective season rating (Season PULSE) and a forward expected-impact number (Current PULSE). https://courtsignal.net/
-- **Berry, G. (xPM, VORP.app).** A Bayesian prior-informed RAPM for the NBA and WNBA, fit as one joint model: the box-score prior, individual player random effects, home court, position and aging are all estimated together rather than in stages, with uncertainty on every rating as a by-product. Reported as expected plus-minus per 100 possessions over replacement. Validated prospectively, with the pipeline cut off at a date so future data cannot leak back, and scored game by game against EPM, DARKO, BPM and LEBRON. Another independent build on FPM's architecture, and one of the few public impact metrics to treat the WNBA as a first-class league. https://vorp.app/ (write-up: https://georgeberry.substack.com/p/introducing-xpm-bayesian-advanced)
+- **CourtSignal (PULSE).** A Bayesian prior-informed RAPM for the NBA: a box score prior trained walk-forward on a career RAPM target, cross-fit by player, with a REML-tuned lineup update on the points-per-100 scale. An independent build that converged on the same architecture as FPM, down to leaning the prior harder on offense than defense, and split into a retrospective season rating (Season PULSE) and a forward expected-impact number (Current PULSE). https://courtsignal.net/
+- **Berry, G. (xPM, VORP.app).** A Bayesian prior-informed RAPM for the NBA and WNBA, fit as one joint model: the box score prior, individual player random effects, home court, position and aging are all estimated together rather than in stages, with uncertainty on every rating as a by-product. Reported as expected plus-minus per 100 possessions over replacement. Validated prospectively, with the pipeline cut off at a date so future data cannot leak back, and scored game by game against EPM, DARKO, BPM and LEBRON. Another independent build on FPM's architecture, and one of the few public impact metrics to treat the WNBA as a first-class league. https://vorp.app/ (write-up: https://georgeberry.substack.com/p/introducing-xpm-bayesian-advanced)
 
 ### Other public impact metrics (parallel work, for comparison)
 
@@ -170,7 +182,7 @@ Contemporary all-in-one impact metrics that sit alongside FPM without feeding in
 - **Medvedovsky, K.** *Stabilization and Padding.* The padding/stabilization formula. https://kmedved.com/
 - **Wakim, A. & Jin, J. (2014).** *Aging Curves in Sports.* Fitting a native aging curve. https://arxiv.org/abs/1403.7548
 - **James, B.** *The "safe lead" rule.* The logic behind a time-scaled garbage-time threshold, recalibrated here from EuroLeague comeback rates.
-- **Cleaning the Glass (B. Falk).** *Garbage time.* The NBA removal rule the team stats adapt; the EuroLeague version drops the bench condition and lowers the margins to fit a lower-scoring league. https://cleaningtheglass.com/stats/guide/garbage_time
+- **Cleaning the Glass (B. Falk).** *Garbage time.* The NBA removal rule the team stats adapt; the EuroLeague version drops the bench condition and lowers the margins to fit a lower scoring league. https://cleaningtheglass.com/stats/guide/garbage_time
 
 ### EuroLeague and European RAPM / impact (closest prior art)
 
@@ -215,7 +227,7 @@ Standard references for the established methods run on the EuroLeague data in th
 
 ### The league itself
 
-- **Štrumbelj, E., Vračar, P., Robnik-Šikonja, M., Dežman, B. & Erčulj, F. (2013).** *A Decade of Euroleague Basketball: an Analysis of Trends and Recent Rule Change Effects.* Journal of Human Kinetics. The measured effect of the 2010 rule changes, the three-point line out to 6.75 m among them, on shooting and pace; the basis for judging each season on its own curve. https://pmc.ncbi.nlm.nih.gov/articles/PMC3827757
+- **Štrumbelj, E., Vračar, P., Robnik-Šikonja, M., Dežman, B. & Erčulj, F. (2013).** *A Decade of Euroleague Basketball: an Analysis of Trends and Recent Rule Change Effects.* Journal of Human Kinetics. The measured effect of the 2010 rule changes, the three point line out to 6.75 m among them, on shooting and pace; the basis for judging each season on its own curve. https://pmc.ncbi.nlm.nih.gov/articles/PMC3827757
 - **Foteinakis, P. F. et al. (2026).** *Home advantage in EuroLeague basketball: quantifying the interactions between team quality, competitive balance, and season dynamics.* Journal of Human Sport and Exercise. 2,154 games from 2016 to 2025: home teams win 62.9%, and the edge is larger for weaker teams. The regression here carries one home-court term for every team; a quality-dependent one is untested. https://www.jhse.es/index.php/jhse/article/view/quantifying-euroleague-home-advantage
 
 ### Data sources and parallel public work
@@ -231,7 +243,7 @@ Surveys and reviews that shaped the thinking without supplying a specific piece 
 - **Engelmann, J. (2017).** *Possession-based player performance analysis in basketball.* In the Handbook of Statistical Methods and Analyses in Sports (Chapman & Hall/CRC). The canonical RAPM method chapter, by the author of RPM. https://www.routledge.com/products/9780367331016
 - **Hvattum, L. M. (2019).** *A comprehensive review of plus-minus ratings.* The literature map. https://www.researchgate.net/publication/335324879
 - **Terner, Z. & Franks, A. (2021).** *Modeling Player and Team Performance.* A box / APM / tracking survey. https://arxiv.org/abs/2007.10550
-- **Gelade, G. & Hvattum, L. M. (2020).** *On the relationship between +/- ratings and event-level performance statistics.* Plus-minus and box-score metrics tested head to head; each captures value the other misses, the case for blending them. https://doi.org/10.3233/JSA-200432
+- **Gelade, G. & Hvattum, L. M. (2020).** *On the relationship between +/- ratings and event-level performance statistics.* Plus-minus and box score metrics tested head to head; each captures value the other misses, the case for blending them. https://doi.org/10.3233/JSA-200432
 - **Matano, F., Richardson, L. & Pospisil, T. (2018).** *Augmenting Adjusted Plus-Minus in Soccer with FIFA Ratings.* An outside rating entered as the ridge prior mean; the same prior-as-offset architecture, proven in another sport. https://arxiv.org/abs/1810.08032
 
 ## Limitations
@@ -268,7 +280,7 @@ real rotations almost always carry the two guards they need. The finding is the 
 "positional bias" in the ratings dissolves on inspection: the ratings are roughly even-handed by
 position; it is the arithmetic that combines them that is incomplete.
 
-**The prior can over-correct.** Pulling single-season on/off toward a box-score prior trades some
+**The prior can over-correct.** Pulling single-season on/off toward a box score prior trades some
 accuracy for stability: it cuts the noise, but a season that genuinely breaks from the prior (a real
 leap, a role change) gets pulled back more than it should. The strength of that pull was set for average
 accuracy, which won't be right for every individual case.
@@ -292,7 +304,7 @@ the scale is set from past seasons, but comparing a 2009 rating to a 2026 one st
 within-season standardization fully absorbs the changes in rules, pace and format. It mostly does, but
 there's no guarantee.
 
-**The first four seasons' prior is in-sample.** Each season's box-score prior is trained only on the
+**The first four seasons' prior is in-sample.** Each season's box score prior is trained only on the
 seasons before it, the same rule the live season follows, so the backtests are honest from 2011-12 on.
 The first four seasons (2007-08 to 2010-11) share a prior trained on those same four, since there is
 nothing earlier to learn from.
@@ -305,8 +317,8 @@ team. Foteinakis and colleagues find the EuroLeague home edge is larger for weak
 varies with team strength might fit better; it has not been tested here.
 
 **Luck is damped, not removed.** The regression counts the real score, so a hot or cold shooting run
-does reach a single-season rating; the box-score anchor and the offensive shrink soften it rather than
-take it out. Opponent free-throw variance, loose-ball and foul-call luck, and small-sample schedule luck
+does reach a single-season rating; the box score anchor and the offensive shrink soften it rather than
+take it out. Opponent free throw variance, loose-ball and foul-call luck, and small-sample schedule luck
 aren't modeled either.
 
 **The out-of-sample margins are noisier than they look.** Every number in the next-season test is an
