@@ -177,7 +177,7 @@ var STAT=[
   {k:"fpm",label:"FPM",g:"Impact",kind:"num",dp:1,gate:null},
   {k:"o",label:"O-FPM",g:"Impact",kind:"num",dp:1,gate:null},
   {k:"d",label:"D-FPM",g:"Impact",kind:"num",dp:1,gate:null},
-  {k:"pts100",label:"PTS/100",g:"Scoring",kind:"num",dp:1,gate:null},
+  {k:"pts100",label:"PTS/50",g:"Scoring",kind:"num",dp:1,gate:null},
   {k:"min",label:"Min",g:"Playing time",kind:"num",dp:0,gate:null},
   {k:"poss",label:"Poss",g:"Playing time",kind:"num",dp:0,gate:null},
   {k:"gp",label:"GP",g:"Playing time",kind:"num",dp:0,gate:null}
@@ -185,7 +185,9 @@ var STAT=[
 var SMAP={}; STAT.forEach(function(s){SMAP[s.k]=s;});
 var GATE_PER100={fg3a:1.5, fg2a:3.0, fta:1.5};   /* minimum attempts per 100 poss for a % filter to count */
 
-function val(r,k){ var i=CI[k]; return i==null?null:r[i]; }
+/* pts100 is stored per 100 possessions; show, sort and filter it per 50 to match the other pages */
+function val(r,k){ var i=CI[k]; if(i==null) return null; var v=r[i];
+  return (k==="pts100" && typeof v==="number") ? v*0.5 : v; }
 /* name casing: identical to the leaderboard's nice(), so the two pages match exactly */
 var KEEP={II:1,III:1,IV:1,AJ:1,CJ:1,DJ:1,JJ:1,KC:1,OJ:1,PJ:1,RJ:1,TJ:1};
 function nice(n){return String(n).split(' ').map(function(w){
